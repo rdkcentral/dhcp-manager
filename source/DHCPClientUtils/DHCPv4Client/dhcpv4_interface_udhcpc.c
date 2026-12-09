@@ -118,6 +118,21 @@ static int hex_to_ascii(const char *hex, char *ascii, size_t ascii_len)
     return 0;
 }
 
+/*H004*/
+static bool is_safe_vendor_class_value (const char *val)
+{
+    if (val == NULL || val[0] == '\0' || val[0] == '-')
+        return false;
+    for (size_t i = 0; val[i] != '\0'; i++)
+    {
+        /* Allow only visible printable ASCII (0x21-0x7E): no space, control, DEL or non-ASCII */
+        unsigned char c = (unsigned char)val[i];
+        if (c < 0x21 || c > 0x7E)
+            return false;
+    }
+    return true;
+}
+
 /*
  * udhcpc_get_send_options ()
  * @description: This function will construct a buffer with all the udhcpc SEND options
@@ -149,7 +164,15 @@ static int udhcpc_get_send_options (char * buff, dhcp_opt_list * send_opt_list)
         {
             if(0== strncmp(send_opt_list->dhcp_opt_val,"pktc2.0:",strlen("pktc2.0:")))
             {
-                snprintf(args, BUFLEN_1024, "-V %s ", send_opt_list->dhcp_opt_val);
+                /*H004*/
+                if (is_safe_vendor_class_value(send_opt_list->dhcp_opt_val))
+                {
+                    snprintf(args, BUFLEN_1024, "-V %s ", send_opt_list->dhcp_opt_val);
+                }
+                else
+                {
+                    DHCPMGR_LOG_ERROR("%s %d: Rejecting unsafe option 60 value (argv injection).\n", __FUNCTION__, __LINE__);
+                }
             }
             else
             {
@@ -158,9 +181,15 @@ static int udhcpc_get_send_options (char * buff, dhcp_opt_list * send_opt_list)
                  * So we need to set this option with '-V' with ACSII string.
                  */
                 char ascii_val[BUFLEN_128] = {0};
-                if( hex_to_ascii(send_opt_list->dhcp_opt_val, ascii_val, sizeof(ascii_val)) == 0)
+                /*H004*/
+                if( hex_to_ascii(send_opt_list->dhcp_opt_val, ascii_val, sizeof(ascii_val)) == 0
+                    && is_safe_vendor_class_value(ascii_val))
                 {
                     snprintf(args, BUFLEN_1024, "-V %s ", ascii_val);
+                }
+                else
+                {
+                    DHCPMGR_LOG_ERROR("%s %d: Rejecting unsafe option 60 value (argv injection).\n", __FUNCTION__, __LINE__);
                 }
             }
         }
