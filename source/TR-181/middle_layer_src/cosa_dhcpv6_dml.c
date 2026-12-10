@@ -1002,7 +1002,7 @@ Client3_SetParamBoolValue
     /* check the parameter name and set the corresponding value */
     if (strcmp(ParamName, "Enable") == 0)
     {
-        if (pDhcpc->Cfg.Interface == NULL || pDhcpc->Cfg.Interface[0] == '\0')
+        if ( pDhcpc->Cfg.Interface[0] == '\0')
         {
             DHCPMGR_LOG_ERROR("%s %d: Interface name is empty\n", __FUNCTION__, __LINE__);
             return FALSE;
