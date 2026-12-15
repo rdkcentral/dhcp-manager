@@ -145,6 +145,7 @@ COSA_DML_DHCP_OPT       g_dhcpv4_client_sent[COSA_DML_DHCP_MAX_ENTRIES][COSA_DML
 COSA_DML_DHCPC_REQ_OPT  g_dhcpv4_client_req[COSA_DML_DHCP_MAX_ENTRIES][COSA_DML_DHCP_MAX_OPT_ENTRIES];
 
 ULONG          g_Dhcp4ClientNum = 0;
+static BOOL    g_Dhcp4ClientNumInitialized = FALSE;
 ULONG          g_Dhcp4ClientSentOptNum[COSA_DML_DHCP_MAX_ENTRIES] = {0,0,0,0};
 ULONG          g_Dhcp4ClientReqOptNum[COSA_DML_DHCP_MAX_ENTRIES]  = {0,0,0,0};
 
@@ -994,7 +995,7 @@ CosaDmlDhcpcGetNumberOfEntries
     )
 {
     int retPsmGet = CCSP_SUCCESS;
-    if(g_Dhcp4ClientNum > 0)
+    if(g_Dhcp4ClientNumInitialized)
         return g_Dhcp4ClientNum;
     
     char param_name[512];
@@ -1008,7 +1009,8 @@ CosaDmlDhcpcGetNumberOfEntries
     else
     {
         g_Dhcp4ClientNum = atoi(param_value);
-         return g_Dhcp4ClientNum;
+        g_Dhcp4ClientNumInitialized = TRUE;
+        return g_Dhcp4ClientNum;
     }
     UNREFERENCED_PARAMETER(hContext);
     return 0;
