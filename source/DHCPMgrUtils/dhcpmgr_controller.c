@@ -555,7 +555,7 @@ static void Process_DHCPv4_Handler(char* if_name, dhcp_info_t dml_set_msg)
         INT release_ip = 0;
         if(strncmp(pDhcpc->Cfg.Interface, if_name, sizeof(pDhcpc->Cfg.Interface)) == 0)
         {
-            if(dml_set_msg.ParamName == NULL)
+            if(dml_set_msg.ParamName[0] == '\0')
             {
                 DHCPMGR_LOG_INFO("%s %d: No ParamName received , skip processing DML check\n", __FUNCTION__, __LINE__);
             }
@@ -727,7 +727,7 @@ static void Process_DHCPv6_Handler(char* if_name, dhcp_info_t dml_set_msg)
         INT release_ip = 0;
         if(strncmp(pDhcp6c->Cfg.Interface, if_name, sizeof(pDhcp6c->Cfg.Interface)) == 0)
         {
-            if (dml_set_msg.ParamName == NULL)
+            if (dml_set_msg.ParamName[0] == '\0')
             {
                 DHCPMGR_LOG_INFO("%s %d: No ParamName received , skipping processing DML check\n", __FUNCTION__, __LINE__);
             }

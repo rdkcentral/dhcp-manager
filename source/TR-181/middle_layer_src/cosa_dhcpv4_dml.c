@@ -1138,7 +1138,7 @@ Client_SetParamBoolValue
         if(bValue)
         {
             char DhcpSysEveSet[64] = {0};
-            if( pDhcpc->Cfg.Interface == NULL || pDhcpc->Cfg.Interface[0] == '\0' )
+            if( pDhcpc->Cfg.Interface[0] == '\0' )
             {
                 DHCPMGR_LOG_ERROR("%s %d: Interface name is empty\n", __FUNCTION__, __LINE__);
                 return FALSE;
@@ -1152,7 +1152,7 @@ Client_SetParamBoolValue
         else
         {
             char DhcpSysEveSet[64] = {0};
-            if( pDhcpc->Cfg.Interface == NULL || pDhcpc->Cfg.Interface[0] == '\0' )
+            if( pDhcpc->Cfg.Interface[0] == '\0' )
             {
                 DHCPMGR_LOG_ERROR("%s %d: Interface name is empty\n", __FUNCTION__, __LINE__);
                 return FALSE;
@@ -1215,7 +1215,7 @@ Client_SetParamBoolValue
 
     if(ret_mq_send)
     {
-        if(pDhcpc->Cfg.Interface == NULL || strlen(pDhcpc->Cfg.Interface) == 0)
+        if(strlen(pDhcpc->Cfg.Interface) == 0)
         {
             DHCPMGR_LOG_ERROR("%s %d: Interface name is empty\n", __FUNCTION__, __LINE__);
             return FALSE;
