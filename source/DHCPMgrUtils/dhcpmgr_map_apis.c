@@ -320,13 +320,36 @@ CosaDmlMapParseResponse
 
             case MAP_OPTION_S46_DMR:
             {
+               /*H047*/
                UCHAR ipv6Addr[BUFLEN_24];
+               UINT8 prefixLen = 0;
+               UINT16 prefixByteLen = 0;
 
-               g_stMapData.BrIPv6PrefixLen = *pCurOption++;
+               if ( uiOptionLen < 1 )
+               {
+                    MAP_LOG_ERROR("Invalid OPTION_S46_DMR length: missing prefix length");
+                    retStatus = STATUS_FAILURE;
+                    break;
+               }
+               
+               prefixLen = *pCurOption;
+               prefixByteLen = prefixLen / 8;
+               if ( (prefixLen != 32 && prefixLen != 40 &&
+                     prefixLen != 48 && prefixLen != 56 &&
+                     prefixLen != 64 && prefixLen != 96) ||
+                    prefixByteLen > sizeof(ipv6Addr) ||
+                    uiOptionLen != (prefixByteLen + 1) )
+               {
+                    MAP_LOG_ERROR("Invalid OPTION_S46_DMR prefix length or payload");
+                    retStatus = STATUS_FAILURE;
+                    break;
+               }
 
-               /* RFC 6052: 2.2: g_stMapData.BrIPv6PrefixLen%8 must be 0! */
+               g_stMapData.BrIPv6PrefixLen = prefixLen;
+               pCurOption++;
+
                memset (&ipv6Addr, 0, sizeof(ipv6Addr));
-               memcpy (&ipv6Addr, pCurOption, g_stMapData.BrIPv6PrefixLen/8);
+               memcpy (&ipv6Addr, pCurOption, prefixByteLen); /*H047*/
                
                CosaDmlMapGetIPv6StringFromHex (ipv6Addr, g_stMapData.BrIPv6Prefix);
                MAP_LOG_INFO("<<<TRACE>>> g_stMapData.BrIPv6PrefixLen : %u", g_stMapData.BrIPv6PrefixLen);
