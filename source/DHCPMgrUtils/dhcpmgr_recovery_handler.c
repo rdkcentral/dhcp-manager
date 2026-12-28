@@ -22,6 +22,8 @@
 #include <stdlib.h>
 #include <sys/ptrace.h>
 #include <sys/wait.h>
+#include <sys/stat.h> /*H029*/
+#include <errno.h>  
 #include <unistd.h>
 #include "util.h"
 #include "cosa_dhcpv4_dml.h"
@@ -232,12 +234,18 @@ static void *dhcp_pid_mon(void *args)
 
 static int Create_Dir_ifnEx(const char *path)
 {
-    if (access(path, F_OK) == -1) 
+    /*H029*/
+    struct stat st;
+    if (lstat(path, &st) == -1)
     {
-        if (mkdir(path, 0755) == -1) 
+        if (mkdir(path, 0700) == -1)
         {
             return EXIT_FAIL;
         }
+    }
+    else if (!S_ISDIR(st.st_mode) || st.st_uid != 0 || (st.st_mode & (S_IWGRP | S_IWOTH)))
+    {
+        return EXIT_FAIL;
     }
     return EXIT_SUCCESS;
 }
